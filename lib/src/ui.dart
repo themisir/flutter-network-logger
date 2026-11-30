@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'enumerate_items.dart';
 import 'network_event.dart';
@@ -283,6 +283,12 @@ class NetworkLoggerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return _MaterialScope(
+      child: _buildScaffold(context),
+    );
+  }
+
+  Widget _buildScaffold(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Text('Network Logs'),
@@ -589,24 +595,60 @@ class NetworkLoggerEventScreen extends StatelessWidget {
       ]);
     }
 
-    return DefaultTabController(
-      initialIndex: 0,
-      length: showResponse ? 2 : 1,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text('Log Entry'),
-          bottom: (bottom as PreferredSizeWidget?),
-        ),
-        body: Builder(
-          builder: (context) => TabBarView(
-            children: <Widget>[
-              buildRequestView(context),
-              if (showResponse) buildResponseView(context),
-            ],
+    return _MaterialScope(
+      child: DefaultTabController(
+        initialIndex: 0,
+        length: showResponse ? 2 : 1,
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text('Log Entry'),
+            bottom: (bottom as PreferredSizeWidget?),
+          ),
+          body: Builder(
+            builder: (context) => TabBarView(
+              children: <Widget>[
+                buildRequestView(context),
+                if (showResponse) buildResponseView(context),
+              ],
+            ),
           ),
         ),
       ),
     );
+  }
+}
+
+/// Provides the `material_ui` ancestors the logger screens depend on when the
+/// host app does not, e.g. an app still built on `package:flutter/material.dart`,
+/// whose [MaterialLocalizations] and [ScaffoldMessenger] are different types.
+///
+/// Ancestors supplied by the host app are always kept as they are.
+class _MaterialScope extends StatelessWidget {
+  const _MaterialScope({Key? key, required this.child}) : super(key: key);
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget result = child;
+
+    if (ScaffoldMessenger.maybeOf(context) == null) {
+      result = ScaffoldMessenger(child: result);
+    }
+
+    final localizations = Localizations.of<MaterialLocalizations>(
+      context,
+      MaterialLocalizations,
+    );
+    if (localizations == null) {
+      result = Localizations.override(
+        context: context,
+        delegates: const [DefaultMaterialLocalizations.delegate],
+        child: result,
+      );
+    }
+
+    return result;
   }
 }
 
