@@ -1,3 +1,10 @@
+## 2.0.0
+
+- **Breaking:** migrated the UI to [`material_ui`](https://pub.dev/packages/material_ui), the Material library that replaces the deprecated `package:flutter/material.dart`. Requires Dart 3.13 and Flutter 3.47 or newer.
+- Fixed `No MaterialLocalizations found` when opening `NetworkLoggerScreen` in apps built on `material_ui` [#20](https://github.com/themisir/flutter-network-logger/issues/20)
+- Logger screens keep working in apps still built on `package:flutter/material.dart` or on a plain `WidgetsApp`: default Material localizations and a `ScaffoldMessenger` are supplied only when the app does not provide them
+- Added widget tests for the button, overlay, logs screen and log details screen
+
 ## 1.0.4
 
 - Minor nits
